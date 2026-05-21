@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A highly premium, interactive sequential Birthday Surprise Web App. Features countdown timers, a beautiful quote card, a polaroid gallery, a real-time customizable cake studio, and a final unfolding wishing envelope.">
+    <title>A Magical Surprise For You! 🎂🎉</title>
+    
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-midnight" id="appBody">
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Main Container -->
+    <main class="app-container" id="mainContainer">
+        
+        <!-- STEP 1: COUNTDOWN TIMER SCREEN (LOCKED) -->
+        <section class="wizard-step locked-screen hidden" id="step-countdown">
+            <div class="glass-card timer-card">
+                <div class="lock-icon-wrapper">
+                    <i class="fa-solid fa-lock lock-glow"></i>
+                </div>
+                <h2 class="timer-subtitle">Your Birthday Surprise Unlocks In</h2>
+                <h1 class="timer-title" id="timerRecipientName">My Friend</h1>
+                
+                <div class="countdown-grid">
+                    <div class="time-block">
+                        <span class="time-value" id="daysVal">00</span>
+                        <span class="time-label">Days</span>
+                    </div>
+                    <div class="time-block">
+                        <span class="time-value" id="hoursVal">00</span>
+                        <span class="time-label">Hrs</span>
+                    </div>
+                    <div class="time-block">
+                        <span class="time-value" id="minsVal">00</span>
+                        <span class="time-label">Mins</span>
+                    </div>
+                    <div class="time-block">
+                        <span class="time-value" id="secsVal">00</span>
+                        <span class="time-label">Secs</span>
+                    </div>
+                </div>
+                
+                <p class="timer-footer">Stay tuned! The lock will automatically release when the countdown reaches zero. 🎁</p>
+            </div>
+        </section>
+
+        <!-- STEP 2: GIFT UNWRAP SCREEN (SPLASH SCREEN) -->
+        <section class="wizard-step splash-screen hidden" id="step-unwrap">
+            <div class="gift-wrapper">
+                <div class="glowing-halo"></div>
+                <div class="gift-box" id="birthdayGiftBox">
+                    <div class="gift-box-lid"></div>
+                    <div class="gift-box-ribbon-v"></div>
+                    <div class="gift-box-ribbon-h"></div>
+                    <div class="gift-box-body"></div>
+                    <div class="gift-box-bow"></div>
+                </div>
+                <div class="unwrap-instruction-wrapper">
+                    <h2 class="unwrap-title">A Magical Surprise!</h2>
+                    <p class="unwrap-subtitle" id="giftFriendName">Tap the box to unwrap your birthday surprise</p>
+                    <button class="btn btn-primary btn-unwrap" id="unwrapBtn">
+                        <i class="fa-solid fa-gift pulse-icon"></i> Open Surprise
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: BIRTHDAY QUOTE SCREEN -->
+        <section class="wizard-step quote-screen hidden" id="step-quote">
+            <div class="glass-card quote-card-wrapper">
+                <header class="greeting-header">
+                    <div class="card-confetti-badge">✨ Sparkles of Joy</div>
+                    <h2 class="wizard-subtitle" id="quoteRecipientTitle">Happy Birthday!</h2>
+                </header>
+                
+                <div class="quote-body-area">
+                    <span class="quote-mark open-quote">“</span>
+                    <p class="birthday-quote-text" id="birthdayQuoteText">
+                        "Count your life by smiles, not tears. Count your age by friends, not years."
+                    </p>
+                    <span class="quote-mark close-quote">”</span>
+                    <p class="birthday-quote-author" id="birthdayQuoteAuthor">— John Lennon</p>
+                </div>
+
+                <div class="card-divider"></div>
+                
+                <div class="wizard-actions">
+                    <button class="btn btn-primary btn-wizard-next" id="btn-to-photos">
+                        Reveal Memories <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 4: SHARED PHOTOS / MEMORIES SCREEN -->
+        <section class="wizard-step photos-screen hidden" id="step-photos">
+            <!-- Dynamic Floating Balloons Container (active during celebration steps) -->
+            <div class="balloons-container" id="balloonsContainer"></div>
+
+            <!-- Music Player Widget -->
+            <div class="music-player-widget glass-card" id="musicPlayerWidget">
+                <button class="music-toggle-btn" id="musicToggleBtn" aria-label="Toggle Music">
+                    <i class="fa-solid fa-play" id="musicIcon"></i>
+                </button>
+                <div class="music-info">
+                    <span class="music-title">Birthday Melodies</span>
+                    <div class="music-visualizer" id="visualizer">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card polaroid-gallery-card">
+                <h2 class="section-title"><i class="fa-solid fa-camera-retro"></i> Shared Memories</h2>
+                <p class="section-subtitle">Chasing milestones and matching laughs through the years!</p>
+                
+                <div class="polaroid-grid">
+                    <div class="polaroid-frame" id="polaroid1">
+                        <div class="polaroid-image img-cake"></div>
+                        <p class="polaroid-caption" id="caption1Val">Sweet beginnings & crazy laughs!</p>
+                    </div>
+                    <div class="polaroid-frame" id="polaroid2">
+                        <div class="polaroid-image img-adventure"></div>
+                        <p class="polaroid-caption" id="caption2Val">Ready for our next big adventure!</p>
+                    </div>
+                    <div class="polaroid-frame" id="polaroid3">
+                        <div class="polaroid-image img-stars"></div>
+                        <p class="polaroid-caption" id="caption3Val">Wishing upon the brightest stars!</p>
+                    </div>
+                </div>
+
+                <div class="card-divider" style="margin:25px 0 20px 0;"></div>
+                
+                <div class="wizard-actions">
+                    <button class="btn btn-primary btn-wizard-next" id="btn-to-cake">
+                        Bake a Birthday Cake <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 5: INTERACTIVE CUSTOMIZABLE CAKE MAKER & BLOWING -->
+        <section class="wizard-step cake-screen hidden" id="step-cake">
+            <div class="glass-card cake-studio-card">
+                <h2 class="section-title"><i class="fa-solid fa-cake-candles"></i> Virtual Cake Studio</h2>
+                <p class="section-subtitle">Design your own birthday cake below, light the candles, and make a wish!</p>
+                
+                <div class="cake-studio-layout">
+                    
+                    <!-- Left: Interactive Birthday Cake display -->
+                    <div class="cake-display-area">
+                        <h3 class="cake-instruction" id="cakeInstruction">Assemble your cake flavors and styling! 🎂</h3>
+                        
+                        <div class="cake-container">
+                            <div class="birthday-cake" id="birthdayCake">
+                                <div class="cake-plate"></div>
+                                <div class="cake-crust"></div>
+                                <div class="cake-layer cake-layer-bottom" id="cakeLayerBottom">
+                                    <div class="cake-frosting"></div>
+                                </div>
+                                <div class="cake-layer cake-layer-top" id="cakeLayerTop">
+                                    <div class="cake-frosting"></div>
+                                    <div class="cake-drips" id="cakeDrips">
+                                        <span class="drip"></span>
+                                        <span class="drip"></span>
+                                        <span class="drip"></span>
+                                        <span class="drip"></span>
+                                        <span class="drip"></span>
+                                    </div>
+                                    <div class="cake-sprinkles hidden" id="cakeSprinkles">
+                                        <span class="sprinkle color-1"></span>
+                                        <span class="sprinkle color-2"></span>
+                                        <span class="sprinkle color-3"></span>
+                                        <span class="sprinkle color-4"></span>
+                                        <span class="sprinkle color-1"></span>
+                                        <span class="sprinkle color-2"></span>
+                                    </div>
+                                    <div class="cake-stars hidden" id="cakeStars">
+                                        <span class="star-particle p-1">★</span>
+                                        <span class="star-particle p-2">★</span>
+                                        <span class="star-particle p-3">★</span>
+                                        <span class="star-particle p-4">★</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Interactive dynamic candles container -->
+                                <div class="candles-wrapper" id="candlesWrapper">
+                                    <!-- Rendered dynamically by script -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-divider show-on-mobile" style="margin:20px 0;"></div>
+
+                    <!-- Right: Customizer Toggles controls -->
+                    <div class="cake-customizer-controls">
+                        <!-- Flavor Selection -->
+                        <div class="control-section">
+                            <span class="control-title"><i class="fa-solid fa-cookie"></i> Choose Cake Flavor</span>
+                            <div class="color-chips">
+                                <button class="chip chip-strawberry active" data-flavor="strawberry" title="Strawberry"></button>
+                                <button class="chip chip-chocolate" data-flavor="chocolate" title="Chocolate"></button>
+                                <button class="chip chip-mint" data-flavor="mint" title="Mint Creme"></button>
+                                <button class="chip chip-velvet" data-flavor="velvet" title="Red Velvet"></button>
+                            </div>
+                        </div>
+
+                        <!-- Decoration style -->
+                        <div class="control-section">
+                            <span class="control-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Frosting Style</span>
+                            <div class="button-toggle-group">
+                                <button class="btn-toggle active" data-frosting="drips">Creamy Drips</button>
+                                <button class="btn-toggle" data-frosting="sprinkles">Rainbow Sprinkles</button>
+                                <button class="btn-toggle" data-frosting="stars">Golden Stars</button>
+                            </div>
+                        </div>
+
+                        <!-- Candles Count -->
+                        <div class="control-section">
+                            <span class="control-title"><i class="fa-solid fa-fire"></i> Candle Count</span>
+                            <div class="button-toggle-group count-group">
+                                <button class="btn-toggle" data-candles="1">1 Candle</button>
+                                <button class="btn-toggle" data-candles="3">3 Candles</button>
+                                <button class="btn-toggle active" data-candles="5">5 Candles</button>
+                            </div>
+                        </div>
+
+                        <!-- Action trigger -->
+                        <div class="cake-studio-actions">
+                            <button class="btn btn-primary" id="btn-light-candles" style="width:100%; justify-content:center;">
+                                <i class="fa-solid fa-fire-burner"></i> Light the Candles!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interactive-tip" style="justify-content:center;">
+                <i class="fa-solid fa-lightbulb"></i> Tip: Design the cake to your liking, then click "Light the Candles!" to initiate the wish-blowing.
+            </div>
+        </section>
+
+        <!-- SENDER CONFIGURATION DRAWER (BOTTOM FIXED) -->
+        <section class="builder-drawer-section">
+            <button class="builder-toggle-btn" id="builderToggleBtn">
+                <span class="icon-spin"><i class="fa-solid fa-cog"></i></span>
+                <span>Configure Custom Surprise Card</span>
+                <i class="fa-solid fa-chevron-up toggle-chevron" id="builderChevron"></i>
+            </button>
+            
+            <div class="builder-content-wrapper collapsed" id="builderPanel">
+                <div class="builder-inner glass-card">
+                    <h2 class="builder-panel-title">Surprise Card Configurator</h2>
+                    <p class="builder-panel-desc">Customize all steps of the birthday story wizard. The card builder automatically encodes it into a shareable link!</p>
+                    
+                    <form id="cardBuilderForm" class="builder-form" onsubmit="event.preventDefault();">
+                        <!-- Step 1 Configs (Basic) -->
+                        <h4 class="form-section-title"><i class="fa-solid fa-sliders"></i> Basic Settings</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="friendNameInput"><i class="fa-solid fa-user"></i> Friend's Name</label>
+                                <input type="text" id="friendNameInput" placeholder="e.g. Sarah" required maxlength="25">
+                            </div>
+                            <div class="form-group">
+                                <label for="lockDateInput"><i class="fa-solid fa-clock"></i> Lock Countdown Date & Time (Optional)</label>
+                                <input type="datetime-local" id="lockDateInput">
+                                <small class="form-help">Locks card until this time.</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="themeSelect"><i class="fa-solid fa-palette"></i> Styling Theme Preset</label>
+                                <select id="themeSelect">
+                                    <option value="midnight">🌌 Midnight Nebula (Deep Indigo & Pink Glow)</option>
+                                    <option value="sunset">🌅 Sunset Horizon (Warm Rose Gold & Coral)</option>
+                                    <option value="ocean">🌊 Ocean Breeze (Turquoise & Pearl Azure)</option>
+                                    <option value="emerald">🌿 Emerald Aura (Rich Forest Green & Soft Gold)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="musicSelect"><i class="fa-solid fa-music"></i> Synthesizer Music Type</label>
+                                <select id="musicSelect">
+                                    <option value="synthesizer">🎹 Piano Polyphony Music Box</option>
+                                    <option value="chime">🔔 Retro Chime Synthesizer</option>
+                                    <option value="none">🔇 Visual & Confetti Only (Silent)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="card-divider" style="margin:10px 0;"></div>
+
+                        <!-- Step 3 Configs (Quote Card) -->
+                        <h4 class="form-section-title"><i class="fa-solid fa-quote-left"></i> Birthday Quote Customization</h4>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="customQuoteInput"><i class="fa-solid fa-pencil"></i> Inspiring Quote text</label>
+                                <input type="text" id="customQuoteInput" placeholder="e.g. Count your life by smiles, not tears...">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="customQuoteAuthorInput"><i class="fa-solid fa-signature"></i> Quote Author</label>
+                                <input type="text" id="customQuoteAuthorInput" placeholder="e.g. John Lennon">
+                            </div>
+                        </div>
+
+                        <div class="card-divider" style="margin:10px 0;"></div>
+
+                        <!-- Step 4 Configs (Memories) -->
+                        <h4 class="form-section-title"><i class="fa-solid fa-camera"></i> Polaroid Gallery Captions</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="caption1Input"><i class="fa-solid fa-tag"></i> Polaroid Photo #1 Caption</label>
+                                <input type="text" id="caption1Input" placeholder="e.g. Sweet beginnings & laughs!">
+                            </div>
+                            <div class="form-group">
+                                <label for="caption2Input"><i class="fa-solid fa-tag"></i> Polaroid Photo #2 Caption</label>
+                                <input type="text" id="caption2Input" placeholder="e.g. Ready for our next adventure!">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="caption3Input"><i class="fa-solid fa-tag"></i> Polaroid Photo #3 Caption</label>
+                                <input type="text" id="caption3Input" placeholder="e.g. Wishing on the brightest stars!">
+                            </div>
+                        </div>
+
+                        <div class="card-divider" style="margin:10px 0;"></div>
+
+                        <!-- Step 5 Configs (Cake blowing -> Final Envelope) -->
+                        <h4 class="form-section-title"><i class="fa-solid fa-envelope-open-text"></i> Final Surprise Wishing Letter</h4>
+                        <p class="form-help" style="margin-top:-10px; margin-bottom:10px;">This beautiful message envelopes after they blow out their customized cake!</p>
+                        
+                        <div class="form-group full-width">
+                            <label for="customMessageInput"><i class="fa-solid fa-envelope"></i> Core Heartfelt Message</label>
+                            <textarea id="customMessageInput" rows="4" placeholder="Write your custom warm wishing letter here... e.g. sarah, you are the most incredible friend I could ever ask for!"></textarea>
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="form-actions" style="margin-top:20px;">
+                            <button type="button" class="btn btn-success btn-generate" id="generateLinkBtn">
+                                <i class="fa-solid fa-link"></i> Generate & Copy Story Wizard Link
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FINAL CELEBRATION SURPRISE ENVELOPE MODAL -->
+    <div class="surprise-envelope-modal hidden" id="surpriseEnvelopeModal">
+        <div class="envelope-modal-backdrop"></div>
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            
+            <!-- Virtual envelope -->
+            <div class="envelope-case" id="envelopeCase">
+                <div class="envelope-flap" id="envelopeFlap"></div>
+                <div class="envelope-body-front"></div>
+                
+                <!-- Slide-out Letter Card -->
+                <div class="envelope-letter" id="envelopeLetter">
+                    <span class="envelope-badge">🎂 Happy Birthday!</span>
+                    <h2 class="letter-title" id="letterTitle">Happy Birthday, Sarah!</h2>
+                    <div class="letter-scroll-content">
+                        <p class="letter-text" id="recipientMessage">
+                            Wishing you a year filled with sweet surprises, amazing adventures, and endless joy! You make the world a better, brighter place just by being in it. Have an absolutely wonderful day!
+                        </p>
+                        <p class="letter-signature">With lots of love, <br><span class="author-name">Your Friend ❤️</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="envelope-controls">
+                <button class="btn btn-primary" id="btnCloseEnvelopeModal"><i class="fa-solid fa-circle-xmark"></i> Close Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-notification hidden" id="toastNotification">
+        <i class="fa-solid fa-circle-check toast-icon" id="toastIcon"></i>
+        <span class="toast-message" id="toastMessage">Link copied to clipboard successfully! 🎁</span>
+    </div>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+</body>
+</html>
